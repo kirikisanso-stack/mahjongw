@@ -1,0 +1,852 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Маджонг для любимой ❤️</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 12px 8px 25px;
+  color: white;
+  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(circle at top, #70465f, transparent 55%),
+    linear-gradient(145deg, #351a2b, #160d19);
+}
+
+.game {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  text-align: center;
+}
+
+.intro {
+  margin: 8px auto 16px;
+  padding: 15px 10px;
+  border: 1px solid #edb5cc;
+  border-radius: 16px;
+  background: #ffffff12;
+  box-shadow: 0 5px 20px #0003;
+  animation: introAppear 1s ease both;
+}
+
+.intro h1 {
+  color: #ffd3e4;
+  font-size: 26px;
+  margin: 0 0 7px;
+  text-shadow: 0 2px 12px #ff8dbb66;
+}
+
+.intro p {
+  margin: 0;
+  color: #ffe9f1;
+  font-size: 14px;
+}
+
+@keyframes introAppear {
+  from { opacity: 0; transform: translateY(-15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+  color: #ffd3e4;
+  font-size: 23px;
+  margin: 8px 0 4px;
+}
+
+.subtitle {
+  color: #e9c9d7;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.stats {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  flex: 1;
+  padding: 9px 3px;
+  border: 1px solid #d99bb5;
+  border-radius: 12px;
+  background: #ffffff12;
+}
+
+.stat span {
+  display: block;
+  color: #ffd3e4;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.stat strong {
+  font-size: 18px;
+}
+
+.tray-title {
+  color: #ffd3e4;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.tray {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.slot {
+  width: 67px;
+  height: 76px;
+  border: 2px dashed #d99bb5;
+  border-radius: 12px;
+  background: #0003;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot .tile {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  width: 56px !important;
+  height: 65px !important;
+  font-size: 29px;
+  cursor: default;
+}
+
+.board {
+  position: relative;
+  width: min(96vw, 390px);
+  height: 390px;
+  margin: 0 auto 15px;
+  border-radius: 18px;
+  border: 2px solid #d99bb5;
+  background:
+    radial-gradient(ellipse at center, #70405c, #351c31 75%);
+  box-shadow:
+    inset 0 0 25px #0008,
+    0 10px 30px #0005;
+  overflow: hidden;
+}
+
+.tile {
+  position: absolute;
+  height: 64px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fffdf7, #f0d9e4);
+  color: #583047;
+  border: 2px solid #d3a5b7;
+  box-shadow:
+    0 4px 0 #ad8194,
+    0 6px 8px #0005;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .15s, opacity .3s, filter .3s;
+}
+
+.tile:active {
+  transform: translateY(3px);
+}
+
+.tile.blocked {
+  filter: brightness(.72);
+  cursor: not-allowed;
+}
+
+.tile.hint {
+  outline: 4px solid #ffe36b;
+  animation: hintPulse .6s infinite alternate;
+}
+
+@keyframes hintPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.6); }
+}
+
+.tile.vanish {
+  animation: vanish .55s forwards;
+  pointer-events: none;
+}
+
+@keyframes vanish {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.3) rotate(12deg); opacity: .85; filter: brightness(2.5); }
+  100% { transform: scale(.1) rotate(45deg); opacity: 0; }
+}
+
+.particle {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe58a;
+  box-shadow: 0 0 10px #ffcf42;
+  pointer-events: none;
+  z-index: 999;
+  animation: particleFly .7s forwards;
+}
+
+@keyframes particleFly {
+  to {
+    transform: translate(var(--x), var(--y)) scale(0);
+    opacity: 0;
+  }
+}
+
+.praise {
+  position: fixed;
+  z-index: 1500;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%) scale(.5);
+  background: linear-gradient(135deg, #ffdeeb, #f3a8c7);
+  color: #702e50;
+  border: 2px solid #fff0f6;
+  border-radius: 22px;
+  padding: 17px 27px;
+  font-size: 25px;
+  font-weight: bold;
+  box-shadow: 0 8px 35px #0005;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: praiseShow 1.8s ease forwards;
+}
+
+@keyframes praiseShow {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+  25% { transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -30%) scale(.9); }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 7px;
+  background: linear-gradient(145deg, #ffd5e5, #d68eae);
+  color: #54263e;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #a96584;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #a96584;
+}
+
+.music {
+  width: 100%;
+  margin-bottom: 12px;
+  background: linear-gradient(145deg, #e7b9d0, #b879a0);
+  color: #3d1930;
+}
+
+.message {
+  min-height: 25px;
+  color: #ffd3e4;
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.modal {
+  width: 100%;
+  max-width: 330px;
+  padding: 28px 20px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #70405c, #351c31);
+  border: 2px solid #e9b5cc;
+  box-shadow: 0 0 35px #0009;
+}
+
+.modal h3 {
+  color: #ffd3e4;
+  margin-top: 0;
+  font-size: 24px;
+}
+
+.modal p {
+  line-height: 1.5;
+  color: #ffe9f1;
+}
+
+.modal button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+@media (max-width: 360px) {
+  .slot { width: 60px; height: 70px; }
+  .slot .tile { width: 51px !important; height: 60px !important; }
+  .board { height: 370px; }
+  .tile { font-size: 30px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <div class="intro">
+    <h1>Жаным, табихатым! ❤️</h1>
+    <p>Эта игра специально для тебя, моя любимая 🌸</p>
+  </div>
+
+  <h2>🀄 МАДЖОНГ</h2>
+  <div class="subtitle">Найди одинаковые кости и собери пары</div>
+
+  <div class="stats">
+    <div class="stat">
+      <span>ОЧКИ</span>
+      <strong id="score">0</strong>
+    </div>
+    <div class="stat">
+      <span>ВРЕМЯ</span>
+      <strong id="timer">00:00</strong>
+    </div>
+    <div class="stat">
+      <span>ОСТАЛОСЬ</span>
+      <strong id="remaining">28</strong>
+    </div>
+  </div>
+
+  <div class="tray-title">СОБИРАЙ ПАРЫ В ЯЧЕЙКАХ</div>
+
+  <div class="tray" id="tray">
+    <div class="slot"></div>
+    <div class="slot"></div>
+    <div class="slot"></div>
+    <div class="slot"></div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="message" id="message">
+    У тебя всё получится, жаным! ❤️
+  </div>
+
+  <div class="buttons">
+    <button onclick="hint()">💡 Подсказка</button>
+    <button onclick="shuffleBoard()">🔀 Перемешать</button>
+    <button onclick="newGame()">🔄 Новая игра</button>
+    <button onclick="toggleMusic()" id="musicButton">♫ Включить музыку</button>
+  </div>
+
+  <audio id="song" src="unutpa.mp3" loop preload="none"></audio>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Игра окончена</h3>
+    <p id="modalText"></p>
+    <button onclick="newGame()">Играть снова ❤️</button>
+  </div>
+</div>
+
+<script>
+const symbols = [
+  "🀄","🀅","🀆","🀇","🀈","🀉",
+  "🀊","🀋","🀌","🀍","🀎","🀏",
+  "🀐","🀑","🀒","🀓","🀔","🀕",
+  "🌸","🌺","🌼","🍀","🐉","🦋",
+  "🌙","⭐","💎","🎋"
+];
+
+const compliments = [
+  "Молодец! ❤️",
+  "Супер! 😍",
+  "Умничка! 🌸",
+  "Вот это да! ✨",
+  "Браво, жаным! 💕",
+  "Ты лучшая! 🥰",
+  "Так держать! 💗"
+];
+
+let tiles = [];
+let tray = [];
+let score = 0;
+let seconds = 0;
+let timerInterval = null;
+let gameOver = false;
+let musicOn = false;
+let hintTimeout = null;
+let audioContext = null;
+let pairCount = 0;
+let praiseCount = 0;
+
+const board = document.getElementById("board");
+const trayElement = document.getElementById("tray");
+
+function positions() {
+  let p = [];
+
+  for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < 4; x++) {
+      p.push({x, y, layer: 0});
+    }
+  }
+
+  for (let y = 1; y < 4; y++) {
+    for (let x = 1; x < 3; x++) {
+      p.push({x, y, layer: 1});
+    }
+  }
+
+  for (let x = 1; x < 3; x++) {
+    p.push({x, y: 2, layer: 2});
+  }
+
+  return p;
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function newGame() {
+  clearInterval(timerInterval);
+  clearTimeout(hintTimeout);
+
+  score = 0;
+  seconds = 0;
+  tray = [];
+  gameOver = false;
+  pairCount = 0;
+  praiseCount = 0;
+
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("message").textContent =
+    "У тебя всё получится, жаным! ❤️";
+
+  const pos = positions();
+  const values = [];
+
+  for (let i = 0; i < 14; i++) {
+    values.push(symbols[i], symbols[i]);
+  }
+
+  shuffle(values);
+
+  tiles = pos.map((position, index) => ({
+    id: index,
+    x: position.x,
+    y: position.y,
+    layer: position.layer,
+    value: values[index],
+    removed: false
+  }));
+
+  timerInterval = setInterval(() => {
+    if (!gameOver) {
+      seconds++;
+      updateStats();
+    }
+  }, 1000);
+
+  render();
+  renderTray();
+  updateStats();
+}
+
+function isFree(tile) {
+  const above = tiles.some(other =>
+    !other.removed &&
+    other.layer > tile.layer &&
+    other.x === tile.x &&
+    other.y === tile.y
+  );
+
+  if (above) return false;
+
+  const leftBlocked = tiles.some(other =>
+    !other.removed &&
+    other.layer === tile.layer &&
+    other.y === tile.y &&
+    other.x === tile.x - 1
+  );
+
+  const rightBlocked = tiles.some(other =>
+    !other.removed &&
+    other.layer === tile.layer &&
+    other.y === tile.y &&
+    other.x === tile.x + 1
+  );
+
+  return !leftBlocked || !rightBlocked;
+}
+
+function render() {
+  board.innerHTML = "";
+
+  const gap = 5;
+  const padding = 8;
+  const tileWidth =
+    (board.clientWidth - padding * 2 - gap * 3) / 4;
+
+  tiles.forEach(tile => {
+    if (tile.removed) return;
+
+    const el = document.createElement("div");
+    el.className = "tile";
+    el.dataset.id = tile.id;
+    el.textContent = tile.value;
+
+    if (!isFree(tile)) el.classList.add("blocked");
+
+    el.style.width = tileWidth + "px";
+    el.style.height = "64px";
+    el.style.left =
+      (padding + tile.x * (tileWidth + gap) + tile.layer * 3) + "px";
+    el.style.top =
+      (10 + tile.y * 68 - tile.layer * 5) + "px";
+    el.style.zIndex = 10 + tile.layer;
+
+    el.onclick = () => selectTile(tile.id);
+
+    board.appendChild(el);
+  });
+
+  updateStats();
+}
+
+function selectTile(id) {
+  if (gameOver) return;
+
+  const tile = tiles.find(t => t.id === id);
+
+  if (!tile || tile.removed) return;
+
+  if (!isFree(tile)) {
+    document.getElementById("message").textContent =
+      "Эта кость закрыта другой костью!";
+    return;
+  }
+
+  tile.removed = true;
+  tray.push(tile);
+
+  render();
+  renderTray();
+
+  const matching = tray.filter(t => t.value === tile.value);
+
+  if (matching.length >= 2) {
+    removePair(matching[0], matching[1]);
+    return;
+  }
+
+  if (tray.length >= 4) loseGame();
+}
+
+function renderTray() {
+  const slots = trayElement.querySelectorAll(".slot");
+
+  slots.forEach((slot, index) => {
+    slot.innerHTML = "";
+
+    if (tray[index]) {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.textContent = tray[index].value;
+      slot.appendChild(tile);
+    }
+  });
+}
+
+function playMatchSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!audioContext) audioContext = new AudioCtx();
+
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    const now = audioContext.currentTime;
+
+    [660, 880, 1100].forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(
+        frequency, now + index * 0.09
+      );
+
+      gain.gain.setValueAtTime(0.0001, now + index * 0.09);
+      gain.gain.exponentialRampToValueAtTime(
+        0.18, now + index * 0.09 + 0.02
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + index * 0.09 + 0.3
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(now + index * 0.09);
+      oscillator.stop(now + index * 0.09 + 0.32);
+    });
+  } catch (error) {
+    console.log("Звук недоступен", error);
+  }
+}
+
+function vibrateMatch() {
+  if ("vibrate" in navigator) {
+    navigator.vibrate([70, 35, 100]);
+  }
+}
+
+function showPraise() {
+  // Поздравления появляются примерно раз в 3–4 собранные пары
+  if (Math.random() > 0.32) return;
+
+  const old = document.querySelector(".praise");
+  if (old) old.remove();
+
+  const popup = document.createElement("div");
+  popup.className = "praise";
+  popup.textContent =
+    compliments[Math.floor(Math.random() * compliments.length)];
+
+  document.body.appendChild(popup);
+
+  setTimeout(() => popup.remove(), 1900);
+}
+
+function removePair(first, second) {
+  score += 100;
+  pairCount++;
+
+  playMatchSound();
+  vibrateMatch();
+  showPraise();
+
+  document.getElementById("message").textContent =
+    "✨ Отлично! Пара исчезла!";
+
+  [first, second].forEach(tile => {
+    const el = board.querySelector(
+      '[data-id="' + tile.id + '"]'
+    );
+
+    if (el) {
+      createParticles(el);
+      el.classList.add("vanish");
+    }
+  });
+
+  setTimeout(() => {
+    tray = tray.filter(t =>
+      t.id !== first.id && t.id !== second.id
+    );
+
+    renderTray();
+    render();
+    checkWin();
+  }, 550);
+}
+
+function createParticles(element) {
+  const rect = element.getBoundingClientRect();
+
+  for (let i = 0; i < 14; i++) {
+    const particle = document.createElement("div");
+    particle.className = "particle";
+
+    particle.style.left =
+      (rect.left + rect.width / 2) + "px";
+    particle.style.top =
+      (rect.top + rect.height / 2) + "px";
+
+    particle.style.setProperty(
+      "--x", (Math.random() * 150 - 75) + "px"
+    );
+    particle.style.setProperty(
+      "--y", (Math.random() * 150 - 75) + "px"
+    );
+
+    document.body.appendChild(particle);
+    setTimeout(() => particle.remove(), 750);
+  }
+}
+
+function updateStats() {
+  document.getElementById("score").textContent = score;
+
+  const min = Math.floor(seconds / 60)
+    .toString().padStart(2, "0");
+  const sec = (seconds % 60)
+    .toString().padStart(2, "0");
+
+  document.getElementById("timer").textContent = min + ":" + sec;
+
+  document.getElementById("remaining").textContent =
+    tiles.filter(t => !t.removed).length;
+}
+
+function hint() {
+  if (gameOver) return;
+
+  const freeTiles = tiles.filter(t =>
+    !t.removed && isFree(t)
+  );
+
+  if (!freeTiles.length) return;
+
+  let first = null;
+  let second = null;
+
+  for (let i = 0; i < freeTiles.length; i++) {
+    const match = freeTiles.find((t, j) =>
+      j !== i && t.value === freeTiles[i].value
+    );
+
+    if (match) {
+      first = freeTiles[i];
+      second = match;
+      break;
+    }
+  }
+
+  const targets = second ? [first, second] : [freeTiles[0]];
+
+  targets.forEach(target => {
+    const el = board.querySelector('[data-id="' + target.id + '"]');
+
+    if (el) {
+      el.classList.add("hint");
+      clearTimeout(hintTimeout);
+      hintTimeout = setTimeout(() => el.classList.remove("hint"), 1800);
+    }
+  });
+
+  document.getElementById("message").textContent =
+    second ? "💡 Вот две одинаковые свободные кости!" :
+    "💡 Попробуй открыть новые кости!";
+}
+
+function shuffleBoard() {
+  if (gameOver) return;
+
+  const remaining = tiles.filter(t => !t.removed);
+  const values = shuffle(remaining.map(t => t.value));
+
+  remaining.forEach((tile, index) => {
+    tile.value = values[index];
+  });
+
+  render();
+
+  document.getElementById("message").textContent =
+    "🔀 Кости перемешаны!";
+}
+
+function checkWin() {
+  const remaining = tiles.filter(t => !t.removed);
+
+  if (remaining.length === 0 && tray.length === 0) winGame();
+}
+
+function winGame() {
+  gameOver = true;
+  clearInterval(timerInterval);
+
+  showModal(
+    "🏆 Ты умничка, жаным!",
+    "Ты собрала все пары! ❤️<br>Я тобой горжусь!<br>Очки: " + score
+  );
+}
+
+function loseGame() {
+  gameOver = true;
+  clearInterval(timerInterval);
+
+  showModal(
+    "Ничего страшного, любимая ❤️",
+    "Попробуй ещё раз! У тебя обязательно получится."
+  );
+}
+
+function showModal(title, text) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").innerHTML = text;
+  document.getElementById("overlay").classList.add("show");
+}
+
+function toggleMusic() {
+  const song = document.getElementById("song");
+  const button = document.getElementById("musicButton");
+
+  if (!musicOn) {
+    song.play().then(() => {
+      musicOn = true;
+      button.textContent = "♫ Выключить музыку";
+    }).catch(() => {
+      button.textContent = "♫ Нажми ещё раз";
+    });
+  } else {
+    song.pause();
+    musicOn = false;
+    button.textContent = "♫ Включить музыку";
+  }
+}
+
+window.addEventListener("resize", render);
+
+newGame();
+</script>
+
+</body>
+</html>
