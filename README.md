@@ -1,2 +1,2 @@
-# mahjongw
+# mahjong
 Love
